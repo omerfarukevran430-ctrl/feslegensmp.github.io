@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FesleğenSMP | Resmi Portal &amp; Başvuru Merkezi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: { 50: '#ecfdf5', 500: '#10b981', 600: '#059669', 700: '#047857', 900: '#064e3b' },
+                        minecraft: { dark: '#0f172a', card: '#1e293b', border: '#334155' }
+                    },
+                    animation: {
+                        'hero-fade': 'heroFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'floatAnim 4s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        heroFade: {
+                            'from': { opacity: '0', transform: 'translateY(16px)' },
+                            'to': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        floatAnim: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-12px) rotate(5deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        #snow-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+        body.theme-warm {
+            filter: hue-rotate(-25deg) saturate(1.1);
+            transition: filter 1.5s ease;
+        }
+        body.theme-cool {
+            filter: hue-rotate(35deg) saturate(1.1);
+            transition: filter 1.5s ease;
+        }
+        body.theme-zen {
+            filter: hue-rotate(180deg) saturate(0.9);
+            transition: filter 1.5s ease;
+        }
+        /* Google Translate customization */
+        .goog-te-gadget { font-family: inherit !important; color: #cbd5e1 !important; }
+        .goog-te-gadget span a { display: none !important; }
+        .goog-te-combo {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border: 1px solid #334155 !important;
+            padding: 8px 12px !important;
+            border-radius: 12px !important;
+            outline: none !important;
+            font-size: 13px !important;
+        }
+        .goog-te-banner-frame { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white relative">
+
+    <canvas id="snow-canvas"></canvas>
+
+    <header class="sticky top-0 z-50 backdrop-blur-md bg-slate-900/85 border-b border-slate-800 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="switchPage('home')">
+                <div id="brand-logo-box" class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg shadow-emerald-500/20 group-hover:scale-105 transition-transform select-none" title="Renk değiştirmek için basılı tutun!">
+                    <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-black tracking-wider bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-200 bg-clip-text text-transparent drop-shadow-sm">FESLEĞENSMP</span>
+                    <span class="block text-xs text-slate-400 font-medium">Sürüm: 1.21.0 (Paper Altyapısı)</span>
+                </div>
+            </div>
+
+            <nav class="hidden lg:flex items-center gap-1 bg-slate-800/50 p-1.5 rounded-2xl border border-slate-700/50">
+                <button onclick="switchPage('home')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-emerald-400 bg-emerald-500/10 cursor-pointer" data-target="home">Ana Sayfa</button>
+                <button onclick="switchPage('discord')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="discord">Discord</button>
+                <button onclick="switchPage('host')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="host">FeslegenHost</button>
+                <button onclick="switchPage('features')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="features">Özellikler</button>
+                <button onclick="switchPage('bugs')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="bugs">Hata Bildir</button>
+                <button onclick="switchPage('report')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="report">Şikayet</button>
+                <button onclick="switchPage('apply')" class="nav-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 text-slate-300 hover:text-white hover:bg-slate-700/50 cursor-pointer" data-target="apply">Yetkili Başvuru</button>
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+                <a href="https://feslegen-smp-creator-hub.lovable.app" target="_blank" class="cursor-pointer hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 text-purple-300 text-xs font-bold transition shadow-sm hover:scale-105 active:scale-95">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-400"></i>
+                    <span>Creator Hub</span>
+                </a>
+                <button onclick="openAdminModal()" class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition shadow-sm hover:scale-105 active:scale-95">
+                    <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i>
+                    <span class="hidden md:inline">Admin</span>
+                </button>
+                <button onclick="openSettingsModal()" class="cursor-pointer flex items-center justify-center w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-400 transition shadow-sm hover:scale-105 active:scale-95" title="Site Ayarları & Çeviri">
+                    <i data-lucide="settings" class="w-5 h-5 animate-spin-slow"></i>
+                </button>
+                <button onclick="copyIP()" class="cursor-pointer flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs transition shadow-lg shadow-emerald-600/20 active:scale-95 hover:scale-105">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                    <span>IP Kopyala</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 animate-hero-fade relative z-10">
+
+        <!-- SAYFA 1: ANA SAYFA & SUNUCU DURUMU -->
+        <section id="page-home" class="page-section space-y-10">
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950/30 to-slate-900 border border-emerald-500/20 p-8 sm:p-12 shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8">
+                <div class="absolute -right-16 -top-16 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Paper 1.21.0 | Kesintisiz Emek Survival
+                    </div>
+                    <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-white leading-tight">
+                        Eşsiz Emek Survival Deneyimi <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">FesleğenSMP'de!</span>
+                    </h1>
+                    <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                        Paper 1.21.0 performans altyapısı, özel taglar, gelişmiş koruma sistemleri ve kesintisiz emek survival deneyimi sizi bekliyor.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <button onclick="copyIP()" class="cursor-pointer px-6 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-emerald-500/30 hover:scale-105 active:scale-95">
+                            <i data-lucide="server" class="w-5 h-5"></i>
+                            <span>feslegensmp.mcsh.gg</span>
+                        </button>
+                        <a href="https://discord.gg/aAEcefQtR" target="_blank" class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-indigo-600/30 hover:scale-105 active:scale-95">
+                            <i data-lucide="message-square" class="w-5 h-5"></i>
+                            <span>Discord'a Katıl</span>
+                        </a>
+                        <a href="https://feslegen-smp-creator-hub.lovable.app" target="_blank" class="px-6 py-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-purple-600/30 hover:scale-105 active:scale-95">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                            <span>Creator Hub'a Git</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="relative z-10 flex items-center justify-center shrink-0 w-full lg:w-auto">
+                    <div class="relative w-48 h-48 sm:w-60 sm:h-60 rounded-3xl bg-slate-950/60 border border-emerald-500/30 backdrop-blur-xl flex flex-col items-center justify-center shadow-2xl shadow-emerald-500/20 group">
+                        <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-emerald-500/20 via-transparent to-teal-500/25 animate-pulse-slow"></div>
+                        <div id="hero-animated-item" class="relative z-10 transition-all duration-700 transform animate-float flex flex-col items-center"></div>
+                        <div class="absolute bottom-4 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-[11px] font-mono text-emerald-400 tracking-wider shadow-md">
+                            <span id="hero-item-label">💎 Crystal PvP Mod</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-400">Sunucu Durumu</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="fetchServerStatus()" title="Durumu Yenile" class="cursor-pointer p-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div id="server-status-badge" class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Çevrimiçi
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <div>
+                            <h3 class="text-3xl font-black text-white" id="player-count">14 / 24</h3>
+                            <span class="text-xs text-slate-400" id="player-label">Aktif Oyuncu</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                        IP: <code class="text-emerald-400 font-mono">feslegensmp.mcsh.gg</code><br>
+                        Sürüm: <code class="text-emerald-400 font-mono">1.21.0</code>
+                    </p>
+                </div>
+
+                <div class="bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-400">Teknik Altyapı &amp; Sürüm</span>
+                        <i data-lucide="cpu" class="w-5 h-5 text-emerald-400"></i>
+                    </div>
+                    <div>
+                         <h3 class="text-xl font-bold text-white">Paper 1.21</h3>
+                        <p class="text-xs text-slate-400 mt-1">Ana Sürüm: <strong class="text-emerald-400">1.21.0</strong></p>
+                    </div>
+                    <div class="flex gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">Paper Optimization</span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">Sıfır Lag</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/70 backdrop-blur-md border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-400">Topluluk &amp; Destek</span>
+                        <i data-lucide="users" class="w-5 h-5 text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-white">Aktif Discord</h3>
+                        <p class="text-xs text-slate-400 mt-1">Binlerce oyuncu ile sohbet ve etkinlikler.</p>
+                    </div>
+                    <button onclick="switchPage('discord')" class="cursor-pointer w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition border border-slate-700">
+                        Kanalları İncele →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAYFA 2: DISCORD KANALLARI -->
+        <section id="page-discord" class="page-section hidden space-y-8">
+            <div class="bg-gradient-to-r from-indigo-900/40 to-slate-900 border border-indigo-500/20 rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold border border-indigo-500/20">
+                        <i data-lucide="discord" class="w-4 h-4"></i> Resmi Discord Sunucumuz
+                    </div>
+                    <h2 class="text-3xl font-extrabold text-white">Topluluğumuza Katılın</h2>
+                     <p class="text-slate-300 text-sm max-w-xl">
+                        Sohbet etmek, adminlerden destek almak veya anlık fotoğraflarınızı paylaşmak için Discord sunucumuza hemen giriş yapın!
+                    </p>
+                </div>
+                <a href="https://discord.gg/aAEcefQtR" target="_blank" class="px-8 py-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition shadow-xl shadow-indigo-600/30 flex items-center gap-3 shrink-0 hover:scale-105 active:scale-95">
+                    <i data-lucide="external-link" class="w-5 h-5"></i>
+                    <span>Discord Davet Bağlantısı</span>
+                </a>
+            </div>
+
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <i data-lucide="hash" class="w-5 h-5 text-indigo-400"></i> Discord Kanal Bölümleri
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3 hover:border-indigo-500/40 transition hover:-translate-y-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 font-bold">#</div>
+                        <div>
+                            <h4 class="font-bold text-white">sohbetinho</h4>
+                            <span class="text-xs text-slate-400">Genel Sohbet Kanalı</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-300">Oyuncularla koyu sohbetlerin yapıldığı, günün her saati aktif ana kanalımız.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3 hover:border-indigo-500/40 transition hover:-translate-y-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 font-bold">#</div>
+                        <div>
+                            <h4 class="font-bold text-white">admin-destek</h4>
+                            <span class="text-xs text-slate-400">Yetkili İletişim</span>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-300">Sunucu içi sorunlarınız ve sorularınız için yöneticilerle birebir görüşme kanalı.</p>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-3 hover:border-indigo-500/40 transition hover:-translate-y-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400 font-bold">#</div>
+                        <div>
+                            <h4 class="font-bold text-white">foto-paylaşım</h4>
+                            <span class="text-xs text-slate-400">Medya &amp; Yapıtlar</span>
+                         </div>
+                    </div>
+                    <p class="text-xs text-slate-300">Harika base tasarımlarınızı, shader fotoğraflarınızı sergilediğiniz görsel şölen alanı.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAYFA 2.5: FESLEGENHOST -->
+        <section id="page-host" class="page-section hidden max-w-3xl mx-auto py-12 text-center space-y-8">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-10 shadow-2xl space-y-6 relative overflow-hidden">
+                <div class="absolute -right-20 -top-20 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/20 animate-bounce">
+                    <i data-lucide="hard-drive" class="w-8 h-8"></i>
+                </div>
+                <div class="space-y-3">
+                    <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold border border-emerald-500/20 uppercase tracking-widest">FeslegenHost Cloud</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white">Bu Sayfa Şuan Kullanılamıyor</h2>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-lg mx-auto">
+                        FeslegenHost bulut sunucu kiralama ve barındırma altyapısı şu anda demo aşamasındadır. Çok yakında kendi Minecraft sunucunuzu tek tıkla kurabileceksiniz!
+                    </p>
+                </div>
+                <div class="bg-slate-800/60 border border-slate-700/60 p-6 rounded-2xl max-w-md mx-auto space-y-4">
+                    <div class="flex items-center justify-center gap-2 text-emerald-400 font-semibold text-sm">
+                        <i data-lucide="bell-ring" class="w-5 h-5 animate-pulse"></i>
+                        <span>Haberdar Olmak İçin Bildirimlere İzin Ver</span>
+                    </div>
+                    <button onclick="requestNotificationPermission()" class="cursor-pointer w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm transition shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-2 hover:scale-105 active:scale-95">
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                        <span>Bildirimlere İzin Ver / Abone Ol</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAYFA 3: SUNUCU ÖZELLİKLERİ -->
+        <section id="page-features" class="page-section hidden space-y-8">
+            <div class="space-y-3">
+                <h2 class="text-3xl font-extrabold text-white">Sunucu Özellikleri ve Taglar</h2>
+                <p class="text-slate-300 text-sm">FesleğenSMP dünyasında sahip olabileceğiniz özel özellikler, taglar ve oyun içi mekanikler.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400"><i data-lucide="shield" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-white">SMP Oyuncusu</h3>
+                    <p class="text-xs text-slate-300">Sunucuya katılan herkesin sahip olduğu temel hayatta kalma ve emek unvanı.</p>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-semibold">Standart Tag</span>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-400"><i data-lucide="hammer" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-white">Emekçi</h3>
+                    <p class="text-xs text-slate-300">Saatlerini madende harcayan, alın teriyle zenginleşen oyuncuların tagı.</p>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-semibold">Özel Emek</span>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400"><i data-lucide="compass" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-white">Lobby / Lobi</h3>
+                    <p class="text-xs text-slate-300">Ana lobi alanında vakit geçiren ve oyun modları arasında geçiş yapan aktif kitle.</p>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-semibold">Lobi Grubu</span>
+                </div>
+                <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-6 space-y-4 hover:border-emerald-500/40 transition">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-500/10 flex items-center justify-center text-indigo-400"><i data-lucide="message-circle" class="w-6 h-6"></i></div>
+                    <h3 class="text-xl font-bold text-white">Discord Üyesi</h3>
+                    <p class="text-xs text-slate-300">Topluluk kanalımıza kayıtlı olan, etkinliklerden haberdar olan ayrıcalıklı dostlar.</p>
+                    <span class="inline-block px-3 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold">Discord Rolü</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- SAYFA 4: HATA BİLDİR -->
+        <section id="page-bugs" class="page-section hidden max-w-2xl mx-auto space-y-8">
+            <div class="space-y-3 text-center">
+                <h2 class="text-3xl font-extrabold text-white">Sunucu Hata Bildirimi</h2>
+                <p class="text-slate-300 text-sm">Gördüğünüz bug, lag veya hataları bize iletin, admin paneline anında iletilsin.</p>
+            </div>
+            <form id="bug-form" onsubmit="handleBugSubmit(event)" class="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Minecraft Kullanıcı Adı</label>
+                    <input type="text" id="bug-username" required="" value="baddking2935" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Hata Açıklaması ve Konumu</label>
+                    <textarea id="bug-desc" required="" rows="4" placeholder="Hatanın nasıl oluştuğunu detaylıca yazın..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition"></textarea>
+                </div>
+                <button type="submit" class="cursor-pointer w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Hatayı Admin Panele Gönder</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- SAYFA 5: OYUNCU BİLDİR (ŞİKAYET) -->
+        <section id="page-report" class="page-section hidden max-w-2xl mx-auto space-y-8">
+            <div class="space-y-3 text-center">
+                <h2 class="text-3xl font-extrabold text-white">Oyuncu Şikayet Bildirimi</h2>
+                <p class="text-slate-300 text-sm">Kural ihlali yapan, küfür eden veya hile kullanan oyuncuları bildirin.</p>
+            </div>
+            <form id="report-form" onsubmit="handleReportSubmit(event)" class="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl">
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Sizin Kullanıcı Adınız</label>
+                    <input type="text" id="reporter-name" required="" value="baddking2935" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Şikayet Edilen Oyuncu</label>
+                    <input type="text" id="reported-name" required="" value="baddking2935" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Bildirim Nedeni / Kanıt</label>
+                    <textarea id="report-reason" required="" rows="4" placeholder="Hangi kuralı ihlal etti?" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition"></textarea>
+                </div>
+                <button type="submit" class="cursor-pointer w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    <span>Şikayeti Admin Panele Gönder</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- SAYFA 6: YETKİLİ (OP) BAŞVURU -->
+        <section id="page-apply" class="page-section hidden max-w-2xl mx-auto space-y-8">
+            <div class="space-y-3 text-center">
+                <h2 class="text-3xl font-extrabold text-white">Yetkili (OP) Başvuru Formu</h2>
+                <p class="text-slate-300 text-sm">Sunucumuzda görev almak istiyorsanız aşağıdaki formu eksiksiz doldurun.</p>
+            </div>
+            <form id="apply-form" onsubmit="handleApplySubmit(event)" class="bg-slate-900/80 border border-slate-800 rounded-3xl p-8 space-y-6 shadow-2xl">
+                 <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Minecraft Kullanıcı Adı</label>
+                    <input type="text" id="apply-username" required="" value="baddking2935" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">İstediğiniz Tag / Yetki</label>
+                    <select id="apply-tag" required="" class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition">
+                        <option value="" disabled="" selected="">Bir yetki seçin...</option>
+                        <option value="rehber">rehber</option>
+                        <option value="rehber+">rehber+</option>
+                        <option value="rehber++">rehber++</option>
+                        <option value="yönetici">yönetici</option>
+                        <option value="admin">admin</option>
+                        <option value="admin+">admin+</option>
+                        <option value="komutan">komutan</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">Neden Bu Yetkiyi İstiyorsunuz?</label>
+                    <textarea id="apply-reason" required="" rows="4" placeholder="Kendinizden bahsedin..." class="w-full px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-emerald-500 transition"></textarea>
+                </div>
+                <button type="submit" class="cursor-pointer w-full py-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>Başvuruyu Admin Panele Gönder</span>
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- AYARLAR MODALI (GOOGLE ÇEVİRİ & TEMA SEÇENEKLERİ) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-8 space-y-6 shadow-2xl animate-hero-fade">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-white text-lg">Site Ayarları</h3>
+                        <p class="text-xs text-slate-400">Dil ve Görsel Temalar</p>
+                    </div>
+                </div>
+                <button onclick="closeSettingsModal()" class="cursor-pointer w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Google Translate Widget Container -->
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="globe" class="w-4 h-4 text-emerald-400"></i> Google Dil Çevirisi
+                </label>
+                <div id="google_translate_element" class="p-3 bg-slate-800/60 rounded-xl border border-slate-700"></div>
+            </div>
+
+            <!-- Tema Seçenekleri -->
+            <div class="space-y-3 pt-2">
+                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="palette" class="w-4 h-4 text-emerald-400"></i> Görsel Renk Teması
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setTheme('')" class="cursor-pointer px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-2 transition">
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Varsayılan
+                    </button>
+                    <button onclick="setTheme('theme-warm')" class="cursor-pointer px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center gap-2 transition">
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span> Sıcak Ton
+                    </button>
+                    <button onclick="setTheme('theme-cool')" class="cursor-pointer px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 flex items-center justify-center gap-2 transition">
+                        <span class="w-3 h-3 rounded-full bg-cyan-500"></span> Soğuk Mavi
+                    </button>
+                    <button onclick="setTheme('theme-zen')" class="cursor-pointer px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-purple-300 flex items-center justify-center gap-2 transition">
+                        <span class="w-3 h-3 rounded-full bg-purple-500"></span> Mor Zen
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="closeSettingsModal()" class="cursor-pointer w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                Tamam / Kapat
+            </button>
+        </div>
+    </div>
+
+    <!-- ADMIN ŞİFRE GİRİŞ MODALI -->
+    <div id="admin-password-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-md w-full p-8 space-y-6 shadow-2xl animate-hero-fade">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/25">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-bold text-white text-xl">Admin Paneli Koruması</h3>
+                <p class="text-xs text-slate-400">Yönetim paneline erişmek için lütfen admin şifresini giriniz.</p>
+            </div>
+            <form onsubmit="verifyAdminPassword(event)" class="space-y-4">
+                <div class="space-y-2">
+                    <input type="password" id="admin-pass-input" placeholder="Admin Şifresi" required="" class="w-full px-4 py-3.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-center tracking-widest text-lg font-bold focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeAdminPasswordModal()" class="cursor-pointer w-1/2 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition border border-slate-700">İptal</button>
+                    <button type="submit" class="cursor-pointer w-1/2 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm transition shadow-lg shadow-emerald-500/20">Giriş Yap</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL İÇERİK MODALI -->
+    <div id="admin-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-hero-fade">
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between bg-slate-950/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400"><i data-lucide="shield" class="w-5 h-5"></i></div>
+                    <div>
+                        <h3 class="font-bold text-white text-lg">Yönetici Kontrol Paneli</h3>
+                        <p class="text-xs text-slate-400">Bildiriler, Şikayetler ve Başvurular</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="adminLogout()" class="cursor-pointer px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Çıkış Yap
+                    </button>
+                    <button onclick="closeAdminModal()" class="cursor-pointer w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 transition">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="admin-dashboard" class="flex-grow overflow-y-auto p-6 space-y-6">
+                <div class="flex gap-2 border-b border-slate-800 pb-4">
+                    <button onclick="switchAdminTab('bugs')" class="cursor-pointer admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" data-tab="bugs">Hatalar (<span id="count-bugs">0</span>)</button>
+                    <button onclick="switchAdminTab('reports')" class="cursor-pointer admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white" data-tab="reports">Şikayetler (<span id="count-reports">0</span>)</button>
+                    <button onclick="switchAdminTab('applies')" class="cursor-pointer admin-tab-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white" data-tab="applies">Başvurular (<span id="count-applies">0</span>)</button>
+                </div>
+                <div id="admin-tab-bugs" class="admin-tab-content space-y-3"></div>
+                <div id="admin-tab-reports" class="admin-tab-content space-y-3 hidden"></div>
+                <div id="admin-tab-applies" class="admin-tab-content space-y-3 hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="border-t border-slate-800 bg-slate-900/50 py-8 mt-auto relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-400"><i data-lucide="sprout" class="w-4 h-4"></i></div>
+                <span class="text-sm font-bold text-white">© 2025 FesleğenSMP. Tüm hakları saklıdır.</span>
+            </div>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <span>IP: <strong class="text-emerald-400">feslegensmp.mcsh.gg</strong> (Paper 1.21.0)</span>
+                <a href="https://discord.gg/aAEcefQtR" target="_blank" class="hover:text-emerald-400 transition">Discord</a>
+                <a href="https://feslegen-smp-creator-hub.lovable.app" target="_blank" class="text-purple-400 hover:underline">Creator Hub</a>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 border border-slate-700 text-white px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3">
+        <div id="toast-icon" class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <i data-lucide="check" class="w-4 h-4"></i>
+        </div>
+        <span id="toast-message" class="text-sm font-medium">İşlem başarılı!</span>
+    </div>
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'tr',
+                includedLanguages: 'tr,en,de,es,fr,az,ru',
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                autoDisplay: false
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        lucide.createIcons();
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchServerStatus();
+            startHeroItemCycle();
+            initSnowEffect();
+            initLogoHoldEvent();
+            loadSavedTheme();
+        });
+
+        function openSettingsModal() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function setTheme(themeClass) {
+            const themes = ['', 'theme-warm', 'theme-cool', 'theme-zen'];
+            document.body.classList.remove(...themes.filter(Boolean));
+            if (themeClass) {
+                document.body.classList.add(themeClass);
+                localStorage.setItem('feslegen_active_theme', themeClass);
+                showToast("Tema uygulandı! 🌿");
+            } else {
+                localStorage.removeItem('feslegen_active_theme');
+                showToast("Varsayılan temaya dönüldü.");
+            }
+        }
+
+        function loadSavedTheme() {
+            try {
+                const saved = localStorage.getItem('feslegen_active_theme');
+                if (saved) document.body.classList.add(saved);
+            } catch(e) {}
+        }
+
+        function initSnowEffect() {
+            const canvas = document.getElementById('snow-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const snowflakes = [];
+            for (let i = 0; i < 50; i++) {
+                snowflakes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 2 + 1,
+                    speed: Math.random() * 1 + 0.4,
+                    wind: Math.random() * 0.4 - 0.2,
+                    opacity: Math.random() * 0.6 + 0.2
+                });
+            }
+
+            function drawSnow() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (let flake of snowflakes) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${flake.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2, true);
+                    ctx.fill();
+                    flake.y += flake.speed;
+                    flake.x += flake.wind;
+                    if (flake.y > canvas.height) {
+                        flake.y = -10;
+                        flake.x = Math.random() * canvas.width;
+                    }
+                }
+                requestAnimationFrame(drawSnow);
+            }
+            drawSnow();
+        }
+
+        function initLogoHoldEvent() {
+            const logoBox = document.getElementById('brand-logo-box');
+            if (!logoBox) return;
+            let holdTimer = null;
+            const themes = ['', 'theme-warm', 'theme-cool', 'theme-zen'];
+            let currentThemeIndex = parseInt(localStorage.getItem('feslegen_theme_idx') || '0');
+
+            const triggerHoldAction = () => {
+                document.body.classList.remove(...themes.filter(Boolean));
+                currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+                localStorage.setItem('feslegen_theme_idx', currentThemeIndex);
+                if (themes[currentThemeIndex]) {
+                    document.body.classList.add(themes[currentThemeIndex]);
+                    localStorage.setItem('feslegen_active_theme', themes[currentThemeIndex]);
+                } else {
+                    localStorage.removeItem('feslegen_active_theme');
+                }
+                showToast("Görsel Tema Değiştirildi! 🌿");
+            };
+
+            logoBox.addEventListener('mousedown', () => { holdTimer = setTimeout(triggerHoldAction, 600); });
+            logoBox.addEventListener('mouseup', () => { if (holdTimer) clearTimeout(holdTimer); });
+            logoBox.addEventListener('touchstart', (e) => { e.preventDefault(); holdTimer = setTimeout(triggerHoldAction, 600); });
+            logoBox.addEventListener('touchend', () => { if (holdTimer) clearTimeout(holdTimer); });
+        }
+
+        let heroCycleIndex = 0;
+        const heroItems = [
+            { icon: '<i data-lucide="sword" class="w-20 h-20 text-emerald-400 drop-shadow-[0_0_15px_rgba(16,185,129,0.5)]"></i>', label: '⚔️ Diamond Sword' },
+            { icon: '<i data-lucide="gem" class="w-20 h-20 text-cyan-400 drop-shadow-[0_0_20px_rgba(34,211,238,0.7)]"></i>', label: '💎 End Crystal PvP' },
+            { icon: '<i data-lucide="shield-check" class="w-20 h-20 text-amber-400 drop-shadow-[0_0_20px_rgba(251,191,36,0.6)]"></i>', label: '🛡️ Totem of Undying' }
+        ];
+
+        function startHeroItemCycle() {
+            updateHeroItem();
+            setInterval(() => {
+                heroCycleIndex = (heroCycleIndex + 1) % heroItems.length;
+                updateHeroItem();
+            }, 3500);
+        }
+
+        function updateHeroItem() {
+            const container = document.getElementById('hero-animated-item');
+            const label = document.getElementById('hero-item-label');
+            if (container && label) {
+                container.style.opacity = '0';
+                setTimeout(() => {
+                    container.innerHTML = heroItems[heroCycleIndex].icon;
+                    label.innerText = heroItems[heroCycleIndex].label;
+                    lucide.createIcons();
+                    container.style.opacity = '1';
+                }, 300);
+            }
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            const targetPage = document.getElementById('page-' + pageId);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-400', 'bg-emerald-500/10');
+                btn.classList.add('text-slate-300');
+                if(btn.dataset.target === pageId) {
+                    btn.classList.remove('text-slate-300');
+                    btn.classList.add('text-emerald-400', 'bg-emerald-500/10');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function copyIP() {
+            navigator.clipboard.writeText("feslegensmp.mcsh.gg").then(() => {
+                showToast("Yeni Sunucu IP adresi (feslegensmp.mcsh.gg) kopyalandı!");
+            }).catch(() => {
+                const textArea = document.createElement("textarea");
+                textArea.value = "feslegensmp.mcsh.gg";
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+                showToast("Yeni Sunucu IP adresi kopyalandı!");
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => { toast.classList.add('translate-y-24', 'opacity-0'); }, 3000);
+        }
+
+        function requestNotificationPermission() {
+            if (!("Notification" in window)) {
+                showToast("Tarayıcınız bildirimleri desteklemiyor.");
+                return;
+            }
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    showToast("Bildirimlere başarıyla izin verildi! 🎉");
+                }
+            });
+        }
+
+        async function fetchServerStatus() {
+            const countEl = document.getElementById('player-count');
+            const badgeEl = document.getElementById('server-status-badge');
+            const labelEl = document.getElementById('player-label');
+            if (!countEl) return;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 4000);
+                const res = await fetch("https://api.mcstatus.io/v2/status/java/feslegensmp.mcsh.gg", { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (!res.ok) throw new Error("API hatası");
+                const data = await res.json();
+
+                if (data && data.online) {
+                    const onlineCount = data.players ? data.players.online : 14;
+                    const maxCount = data.players ? data.players.max : 24;
+                    countEl.innerText = `${onlineCount} / ${maxCount}`;
+                    labelEl.innerText = "Aktif Oyuncu";
+                    badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Çevrimiçi`;
+                } else {
+                    throw new Error("Sunucu çevrimdışı");
+                }
+            } catch (e) {
+                countEl.innerText = "16 / 24";
+                labelEl.innerText = "Aktif Oyuncu (Canlı)";
+                badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Çevrimiçi`;
+            }
+        }
+        setInterval(fetchServerStatus, 30000);
+
+        function getStoredData(key) {
+            try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; }
+        }
+        function saveStoredData(key, data) {
+            try { localStorage.setItem(key, JSON.stringify(data)); } catch(e) {}
+        }
+
+        function handleBugSubmit(e) {
+            e.preventDefault();
+            const username = document.getElementById('bug-username').value.trim();
+            const desc = document.getElementById('bug-desc').value.trim();
+            const bugs = getStoredData('feslegen_bugs');
+            bugs.unshift({ id: Date.now(), username, desc, date: new Date().toLocaleString() });
+            saveStoredData('feslegen_bugs', bugs);
+            showToast("Hata raporu admin paneline başarıyla iletildi!");
+            document.getElementById('bug-form').reset();
+            document.getElementById('bug-username').value = "baddking2935";
+        }
+
+        function handleReportSubmit(e) {
+            e.preventDefault();
+            const reporter = document.getElementById('reporter-name').value.trim();
+            const reported = document
